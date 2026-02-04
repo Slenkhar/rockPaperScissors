@@ -1,77 +1,75 @@
-// ::: Rock Paper Scissors Console Game :::
-
-// ::: Computer Choice Function :::
-function getComputerChoice() {
-  let choice = Math.random();
-  if (choice <= 0.33) {
-    return "rock";
-  } else if (choice <= 0.66) {
-    return "paper";
-  } else {
-    return "scissors";
-  }
-}
-
-// ::: Human Choice Function :::
-function getHumanChoice() {
-  let choice = prompt(
-    "What will it be, Rock, Paper or Scissors?: ",
-  ).toLowerCase();
-  if (choice !== "rock" && choice !== "paper" && choice !== "scissors") {
-    console.log(`There's no such thing as ${choice} in Rock Paper Scissors !`);
-    return getHumanChoice();
-  } else {
-    return choice;
-  }
-}
-
-// ::: Score variables :::
+// -----------------------
+// Global scores
+// -----------------------
 let humanScore = 0;
 let computerScore = 0;
 
-// ::: One Game Round function :::
-function playRound(computerChoice, humanChoice) {
-  if (computerChoice === "rock") {
-    if (humanChoice === "paper") {
-      console.log(`You win! ${humanChoice} beats ${computerChoice}`);
-      ++humanScore;
-    } else if (humanChoice === "scissors") {
-      console.log(`You lose! ${computerChoice} beats ${humanChoice}`);
-      ++computerScore;
-    } else {
-      console.log(`It's a tie, you both chose ${humanChoice}`);
-    }
+// -----------------------
+// DOM references
+// -----------------------
+const buttons = document.querySelectorAll("button");
+const resultDiv = document.querySelector("#result");
+const scoreDiv = document.querySelector("#score");
+
+// -----------------------
+// Event listeners
+// -----------------------
+buttons.forEach((button) => button.addEventListener("click", playRound));
+
+// -----------------------
+// Main game logic
+// -----------------------
+function playRound(event) {
+  const humanChoice = event.target.id; // get human choice from button clicked
+  const computerChoice = getComputerChoice(); // randomly generate computer choice
+
+  // Determine outcome
+  if (humanChoice === computerChoice) {
+    resultDiv.textContent = `It's a tie! You both chose ${humanChoice}.`;
+  } else if (isHumanWinner(humanChoice, computerChoice)) {
+    humanScore++;
+    resultDiv.textContent = `You win! ${humanChoice} beats ${computerChoice}.`;
+  } else {
+    computerScore++;
+    resultDiv.textContent = `You lose! ${computerChoice} beats ${humanChoice}.`;
   }
-  if (computerChoice === "paper") {
-    if (humanChoice === "scissors") {
-      console.log(`You win! ${humanChoice} beats ${computerChoice}`);
-      ++humanScore;
-    } else if (humanChoice === "rock") {
-      console.log(`You lose! ${computerChoice} beats ${humanChoice}`);
-      ++computerScore;
+
+  updateScore();
+
+  // Check for game-over
+  if (humanScore === 5 || computerScore === 5) {
+    if (humanScore === 5) {
+      resultDiv.textContent = "🎉 You won the game!";
     } else {
-      console.log(`It's a tie, you both chose ${humanChoice}`);
+      resultDiv.textContent = "💻 Computer won the game!";
     }
-  }
-  if (computerChoice === "scissors") {
-    if (humanChoice === "rock") {
-      console.log(`You win! ${humanChoice} beats ${computerChoice}`);
-      ++humanScore;
-    } else if (humanChoice === "paper") {
-      console.log(`You lose! ${computerChoice} beats ${humanChoice}`);
-      ++computerScore;
-    } else {
-      console.log(`It's a tie, you both chose ${humanChoice}`);
-    }
+    resetGame();
   }
 }
 
-// ::: Multiple Round Function :::
-function playGame() {
-  for (let i = 0; i < 5; i++) {
-    playRound(getComputerChoice(), getHumanChoice());
-  }
-  console.log(`You scored: ${humanScore}. Computer scored: ${computerScore}`);
+// -----------------------
+// Helper functions
+// -----------------------
+function getComputerChoice() {
+  const choices = ["rock", "paper", "scissors"];
+  const randomIndex = Math.floor(Math.random() * 3);
+  return choices[randomIndex];
 }
 
-playGame();
+function isHumanWinner(human, computer) {
+  return (
+    (human === "rock" && computer === "scissors") ||
+    (human === "paper" && computer === "rock") ||
+    (human === "scissors" && computer === "paper")
+  );
+}
+
+function updateScore() {
+  scoreDiv.textContent = `You: ${humanScore} | Computer: ${computerScore}`;
+}
+
+function resetGame() {
+  humanScore = 0;
+  computerScore = 0;
+  updateScore();
+}
